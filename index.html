@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZeroToRupee | Turn Code Into Rupees</title>
+  <meta name="description" content="ZeroToRupee: Input your technical project and get an AI-powered monetization blueprint with a detailed implementation plan, via Groq Llama 3.3 and live DuckDuckGo intelligence." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ===== NAVBAR ===== -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <div class="nav-logo">
+        <span class="logo-bracket">[</span>
+        ZERO TO RUPEE
+        <span class="logo-bracket">]</span>
+      </div>
+      <div class="nav-right">
+        <div class="nav-intel-status" id="navIntelStatus">
+          <span class="intel-dot idle" id="intelDot"></span>
+          <span class="intel-label" id="intelLabel">MARKET INTEL: IDLE</span>
+        </div>
+        <div class="nav-status">
+          <span class="status-dot"></span>
+          <span class="status-label">ENGINE: ONLINE</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== LIVE TICKER ===== -->
+  <div class="ticker-wrap">
+    <div class="ticker-label">LIVE FEED //</div>
+    <div class="ticker-track" id="tickerTrack">
+      <span class="ticker-item">Fetching live DuckDuckGo market signals...</span>
+    </div>
+  </div>
+
+  <!-- ===== API KEY CONFIG ===== -->
+  <div class="api-config" id="apiConfig">
+    <div class="api-config-inner">
+      <div class="api-config-left">
+        <span class="api-config-label">// GROQ API KEY</span>
+        <span class="api-model-badge" id="apiModelBadge">llama-3.3-70b-versatile</span>
+      </div>
+      <div class="api-key-row">
+        <div class="api-key-input-wrap" id="apiKeyInputWrap">
+          <input
+            type="password"
+            id="apiKeyInput"
+            placeholder="gsk_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button class="btn-show-key" id="btnShowKey" onclick="toggleKeyVisibility()" title="Show/Hide key">👁</button>
+        </div>
+        <button class="btn-save-key" id="btnSaveKey" onclick="saveApiKey()">SAVE KEY</button>
+        <div class="api-key-status" id="apiKeyStatus">
+          <span class="key-dot no-key" id="keyDot"></span>
+          <span class="key-status-text" id="keyStatusText">NO KEY SET</span>
+        </div>
+      </div>
+      <div class="api-config-hint">
+        Get a free key at <a href="https://console.groq.com" target="_blank" rel="noopener">console.groq.com</a> → Free tier · Llama 3.3 70B
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== HERO ===== -->
+  <section class="hero">
+    <div class="hero-tag">// ZEROTRUPEE · AI MONETIZATION FRAMEWORK v4.0 · GROQ LLAMA 3.3 · LIVE DDG INTELLIGENCE</div>
+    <h1 class="hero-headline">
+      Turn Code<br/>
+      <span class="hero-accent">Into Rupees.</span>
+    </h1>
+    <p class="hero-sub">
+      Feed ZeroToRupee your project. Get a structured, AI-powered blueprint with a<br/>
+      <strong>step-by-step implementation plan</strong>, enriched with <strong>live market intelligence</strong> — pure strategy.
+    </p>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <span class="stat-num">3</span>
+        <span class="stat-label">INCOME PATHS</span>
+      </div>
+      <div class="stat-divider">|</div>
+      <div class="stat-item">
+        <span class="stat-num" id="redditStatNum">—</span>
+        <span class="stat-label">REDDIT SIGNALS</span>
+      </div>
+      <div class="stat-divider">|</div>
+      <div class="stat-item">
+        <span class="stat-num" id="paperStatNum">—</span>
+        <span class="stat-label">RESEARCH PAPERS</span>
+      </div>
+      <div class="stat-divider">|</div>
+      <div class="stat-item">
+        <span class="stat-num">70B</span>
+        <span class="stat-label">GROQ LLAMA</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== MAIN LAYOUT: INPUT + MARKET INTEL SIDEBAR ===== -->
+  <div class="main-layout">
+
+    <!-- ===== INPUT ZONE ===== -->
+    <section class="input-zone">
+      <div class="input-zone-inner">
+        <div class="input-header">
+          <span class="input-label">// INPUT CATALYST</span>
+          <span class="input-chars" id="charCount">0 / 1000</span>
+        </div>
+
+        <div class="textarea-wrapper">
+          <textarea
+            id="projectInput"
+            maxlength="1000"
+            placeholder="Describe your project... (e.g., A Python script that scrapes off-campus housing data and alerts students via Telegram...)"
+            rows="7"
+            oninput="onInputChange(this)"
+          ></textarea>
+        </div>
+
+        <div class="input-footer">
+          <div class="input-tips">
+            <span class="tip-tag">TIPS:</span>
+            Include tech stack · Target audience · Core problem solved
+            <span class="tip-shortcut"> | Ctrl+Enter to submit · Shift+D for demo</span>
+          </div>
+          <button class="btn-submit" id="submitBtn" onclick="analyzeProject()">
+            <span class="btn-text">ANALYZE PROJECT</span>
+            <span class="btn-arrow">→</span>
+          </button>
+        </div>
+
+        <!-- TERMINAL LOADER -->
+        <div class="terminal-loader" id="terminalLoader">
+          <div class="terminal-header">
+            <span class="t-dot red"></span>
+            <span class="t-dot yellow"></span>
+            <sp                                                                                       an class="t-dot green"></span>
+            <span class="t-title">zerotrupee-engine.exe</span>
+          </div>
+          <div class="terminal-body">
+            <div class="t-line" id="tLine1">&gt; CONNECTING TO GROQ API (LLAMA-3.3-70B)...</div>
+            <div class="t-line" id="tLine2" style="display:none;">&gt; INJECTING DDG MARKET INTELLIGENCE...</div>
+            <div class="t-line" id="tLine3" style="display:none;">&gt; RUNNING MONETIZATION ANALYSIS...</div>
+            <div class="t-line" id="tLine4" style="display:none;">&gt; COMPILING BLUEPRINT...</div>
+            <div class="t-progress">
+              <span class="t-progress-label">PROGRESS&nbsp;</span>
+              <span class="t-bar" id="progressBar">[&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;]</span>
+              <span class="t-percent" id="progressPercent">0%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== MARKET INTELLIGENCE SIDEBAR ===== -->
+    <aside class="market-sidebar" id="marketSidebar">
+
+      <!-- SIDEBAR HEADER -->
+      <div class="sidebar-badge">
+        <span class="sb-icon">◉</span>
+        LIVE MARKET INTELLIGENCE
+        <span class="sb-live" id="sbLive">SCANNING...</span>
+      </div>
+
+      <!-- REDDIT PANEL -->
+      <div class="intel-panel" id="redditPanel">
+        <div class="panel-header panel-reddit">
+          <span class="panel-icon">🔴</span>
+          <span class="panel-title">REDDIT DISCUSSIONS</span>
+          <span class="panel-count" id="redditCount">0</span>
+        </div>
+        <div class="panel-body" id="redditBody">
+          <div class="intel-placeholder">
+            <span class="ph-spinner">⟳</span>
+            Type your project to scan Reddit...
+          </div>
+        </div>
+      </div>
+
+      <!-- SCIENCE PANEL -->
+      <div class="intel-panel" id="sciencePanel">
+        <div class="panel-header panel-science">
+          <span class="panel-icon">🔬</span>
+          <span class="panel-title">RESEARCH PAPERS</span>
+          <span class="panel-count" id="scienceCount">0</span>
+        </div>
+        <div class="panel-body" id="scienceBody">
+          <div class="intel-placeholder">
+            <span class="ph-spinner">⟳</span>
+            Type your project to fetch papers...
+          </div>
+        </div>
+      </div>
+
+      <!-- SENTIMENT METER -->
+      <div class="sentiment-box" id="sentimentBox">
+        <div class="sentiment-label">// MARKET SENTIMENT</div>
+        <div class="sentiment-bar-wrap">
+          <div class="sentiment-fill" id="sentimentFill" style="width:0%"></div>
+        </div>
+        <div class="sentiment-tags" id="sentimentTags">
+          <span class="stag bearish">BEARISH</span>
+          <span class="stag neutral active" id="sentimentText">SCANNING</span>
+          <span class="stag bullish">BULLISH</span>
+        </div>
+      </div>
+
+    </aside>
+
+  </div><!-- /main-layout -->
+
+  <!-- ===== ERROR BANNER ===== -->
+  <div class="error-banner" id="errorBanner">
+    <span class="error-icon">⚠</span>
+    <span class="error-text">ERR: CONNECTION TO M4 NODE FAILED. CHECK LOCAL SERVER.</span>
+    <button class="error-close" onclick="dismissError()">✕</button>
+  </div>
+
+  <!-- ===== OUTPUT DASHBOARD ===== -->
+  <section class="output-dashboard" id="outputDashboard">
+    <div class="dashboard-header">
+      <div class="dashboard-title">
+        <span class="dash-label">// MONETIZATION BLUEPRINT</span>
+        <span class="dash-status">ANALYSIS COMPLETE ✓</span>
+      </div>
+      <div class="dashboard-actions">
+        <span class="intel-badge" id="intelBadge">ENRICHED WITH LIVE MARKET DATA</span>
+        <button class="btn-reset" onclick="resetEngine()">⟳ NEW ANALYSIS</button>
+      </div>
+    </div>
+
+    <div class="cards-grid">
+
+      <!-- CARD 1: TARGET USERS -->
+      <div class="blueprint-card card-users">
+        <div class="card-header card-header-blue">
+          <span class="card-num">01</span>
+          <span class="card-title">TARGET USERS</span>
+        </div>
+        <ul class="users-list" id="targetUsersList"></ul>
+      </div>
+
+      <!-- CARD 2: MONETIZATION PATHS -->
+      <div class="blueprint-card card-monetization">
+        <div class="card-header card-header-black">
+          <span class="card-num">02</span>
+          <span class="card-title">MONETIZATION PATHS</span>
+        </div>
+        <div class="paths-list" id="monetizationPaths"></div>
+      </div>
+
+      <!-- CARD 3: PRICING STRATEGY -->
+      <div class="blueprint-card card-pricing">
+        <div class="card-header card-header-accent">
+          <span class="card-num">03</span>
+          <span class="card-title">PRICING STRATEGY</span>
+        </div>
+        <p class="pricing-text" id="pricingStrategy"></p>
+        <div class="pricing-badge" id="pricingBadge">LOCKED & LOADED</div>
+      </div>
+
+    </div>
+
+    <!-- CARD 4: IMPLEMENTATION PLAN -->
+    <div class="impl-plan-section" id="implPlanSection">
+      <div class="impl-plan-header">
+        <div class="impl-plan-title-block">
+          <span class="impl-plan-num">04</span>
+          <div>
+            <span class="impl-plan-title">IMPLEMENTATION PLAN</span>
+            <span class="impl-plan-sub">Your step-by-step roadmap to first rupee</span>
+          </div>
+        </div>
+        <span class="impl-plan-badge">AI GENERATED ROADMAP</span>
+      </div>
+      <div class="impl-phases" id="implPhases"></div>
+    </div>
+
+    <!-- INTEL SOURCES ROW -->
+    <div class="sources-row" id="sourcesRow">
+      <div class="sources-label">// INTELLIGENCE SOURCES USED IN THIS ANALYSIS</div>
+      <div class="sources-list" id="sourcesList"></div>
+    </div>
+
+    <div class="dashboard-footer">
+      <span class="footer-note">// ZeroToRupee · Powered by Groq Llama 3.3 70B · Market Intelligence via DuckDuckGo</span>
+    </div>
+  </section>
+
+  <!-- ===== PAGE FOOTER ===== -->
+  <footer class="page-footer">
+    <span>ZEROTRUPEE</span>
+    <span class="footer-sep">///</span>
+    <span>TURN CODE INTO RUPEES</span>
+    <span class="footer-sep">///</span>
+    <span>v4.1.0</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
